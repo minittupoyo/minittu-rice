@@ -5,11 +5,12 @@ Hyprland + Quickshellの設定。
 ## 導入
 
 ```sh
-sudo pacman -S --needed quickshell matugen grim slurp cliphist playerctl ttf-material-symbols-variable
+sudo pacman -S --needed quickshell matugen grim slurp cliphist playerctl ttf-material-symbols-variable \
+    adwaita-fonts noto-fonts noto-fonts-cjk noto-fonts-emoji
 ./install.sh
 ```
 
-既存の`~/.config/hypr`と`~/.config/quickshell`は`~/.config/minittu-rice-backup-*`に退避される。反映には再ログインが必要。
+既存の`~/.config/hypr`、`~/.config/quickshell`、`~/.config/fontconfig/fonts.conf`は`~/.config/minittu-rice-backup-*`に退避される。反映には再ログインが必要。
 
 ## キーバインド
 
@@ -36,6 +37,10 @@ hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("qs -d")'
 sleep 2
 hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("qs ipc call lock lock")'
 ```
+
+## フォント
+
+`fontconfig/fonts.conf`で、ロケールが`en_US`でも日本語が日本語の字形で表示されるようにしている。
 
 ## ライセンス
 

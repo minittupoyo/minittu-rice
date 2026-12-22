@@ -36,7 +36,8 @@ if ! grep -q alacritty-mocha "$alacritty"; then
     rm "$alacritty.tmp"
 fi
 
-for name in hypr quickshell; do
+mkdir -p "$HOME/.config/fontconfig"
+for name in hypr quickshell fontconfig/fonts.conf; do
     target="$HOME/.config/$name"
     if [ -e "$target" ] && [ ! -L "$target" ]; then
         mkdir -p "$backup"
