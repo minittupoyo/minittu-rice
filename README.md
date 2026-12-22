@@ -34,3 +34,7 @@ hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("qs -d")'
 sleep 2
 hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("qs ipc call lock lock")'
 ```
+
+## ライセンス
+
+[MIT](LICENSE)。`fonts/`のGoogle Sans Flexは[SIL OFL 1.1](fonts/google-sans-flex/OFL.txt)。
