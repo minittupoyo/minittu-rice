@@ -4,9 +4,10 @@ Hyprland + Quickshellの設定。
 
 ## 導入
 
+必要なパッケージは[packages.txt](packages.txt)にまとめている。
+
 ```sh
-sudo pacman -S --needed quickshell matugen grim slurp cliphist playerctl ttf-material-symbols-variable \
-    adwaita-fonts noto-fonts noto-fonts-cjk noto-fonts-emoji
+sed 's/ *#.*//' packages.txt | sudo pacman -S --needed -
 ./install.sh
 ```
 

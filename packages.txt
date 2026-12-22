@@ -1,0 +1,44 @@
+# 必須パッケージ(Arch Linux、すべて公式リポジトリ)
+# 導入: sed 's/ *#.*//' packages.txt | sudo pacman -S --needed -
+
+# デスクトップ
+hyprland
+xdg-desktop-portal-hyprland
+quickshell
+gsettings-desktop-schemas      # ライト/ダークの切り替え
+
+# 音声
+pipewire
+pipewire-pulse
+wireplumber                    # wpctl(音量キー)
+playerctl                      # メディアキー
+
+# 配色、スクリーンショット、クリップボード
+matugen
+grim
+slurp
+wl-clipboard
+cliphist
+
+# アプリ(キーバインドと自動起動で使用)
+kitty                          # Super+Return
+luciole                        # Super+E
+fcitx5
+
+# フォントとアイコン
+ttf-material-symbols-variable  # シェルのアイコン
+adwaita-fonts
+ttf-adwaitamono-nerd           # ターミナル
+noto-fonts
+noto-fonts-cjk
+noto-fonts-emoji
+adwaita-icon-theme             # トレイのアイコン
+
+# 任意(必要なものだけ手動で導入)
+# fcitx5-mozc                  # 日本語入力
+# fcitx5-gtk
+# fcitx5-qt
+# fcitx5-configtool
+# networkmanager               # バーのネットワーク表示
+# bluez                        # Bluetoothの切り替え
+# alacritty
