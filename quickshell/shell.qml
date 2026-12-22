@@ -13,6 +13,7 @@ ShellRoot {
             required property var modelData
             Wallpaper { screen: perScreen.modelData }
             Bar { screen: perScreen.modelData }
+            Dock { screen: perScreen.modelData }
         }
     }
 

@@ -45,9 +45,7 @@ Column {
         } else if (item.glyph) {
             Quickshell.execDetached(["sh", "-c", item.command])
         } else {
-            Globals.countUsage(item.id)
-            if (item.runInTerminal) Quickshell.execDetached(["kitty", "-e", ...item.command])
-            else item.execute()
+            Globals.launch(item)
         }
     }
 

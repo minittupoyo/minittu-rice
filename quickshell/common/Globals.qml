@@ -22,6 +22,7 @@ Singleton {
     property alias dnd: state.dnd
     property alias usage: state.usage
     property alias transition: state.transition
+    property alias pinned: state.pinned
 
     readonly property var transitions: ["random", "fade", "left", "right", "top", "bottom", "wipe", "wave", "grow", "center", "any", "outer", "none"]
     // 全画面で同じ切り替えになるようにここで決める
@@ -67,6 +68,26 @@ Singleton {
         usage = next
     }
 
+    function launch(entry) {
+        if (!entry) return
+        countUsage(entry.id)
+        if (entry.runInTerminal) Quickshell.execDetached(["kitty", "-e", ...entry.command])
+        else entry.execute()
+    }
+
+    function togglePin(id) {
+        pinned = pinned.includes(id) ? pinned.filter(p => p !== id) : [...pinned, id]
+    }
+
+    function movePin(id, target) {
+        const from = pinned.indexOf(id)
+        const to = pinned.indexOf(target)
+        if (from < 0 || to < 0 || from === to) return
+        const next = pinned.filter(p => p !== id)
+        next.splice(to, 0, id)
+        pinned = next
+    }
+
     function applyTheme(path, nextMode, origin) {
         if (path !== wallpaper) planTransition(origin)
         wallpaper = path
@@ -87,6 +108,7 @@ Singleton {
             property bool dnd: false
             property var usage: ({})
             property string transition: "random"
+            property var pinned: ["helium", "kitty", "dev.noctalia.luciole"]
         }
     }
 }
