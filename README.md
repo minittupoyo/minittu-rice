@@ -39,4 +39,4 @@ hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("qs ipc call lock lock")'
 
 ## ライセンス
 
-[MIT](LICENSE)。`fonts/`のGoogle Sans Flexは[SIL OFL 1.1](fonts/google-sans-flex/OFL.txt)。
+[MIT](LICENSE)。`fonts/`のGoogle Sans Flexは[SIL OFL 1.1](fonts/google-sans-flex/OFL.txt)。`wallpapers/`の写真は[Yue Ma](https://unsplash.com/photos/PaYPQWQV6B8)撮影で、[Unsplash License](https://unsplash.com/license)に従う。

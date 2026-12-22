@@ -4,16 +4,15 @@ repo="$HOME/minittu-rice"
 state="$HOME/.local/state/minittu-rice"
 walls="$HOME/Pictures/Wallpapers"
 backup="$HOME/.config/minittu-rice-backup-$(date +%Y%m%d-%H%M%S)"
-default=/usr/share/noctalia/assets/noctalia-wallpaper.png
+default=yue-ma-PaYPQWQV6B8-unsplash.jpg
 
 mkdir -p "$state" "$walls" "$HOME/.config/kitty" "$HOME/.local/share/fonts/google-sans-flex"
 cp "$repo/fonts/google-sans-flex/"* "$HOME/.local/share/fonts/google-sans-flex/"
 fc-cache "$HOME/.local/share/fonts"
-[ -f "$default" ] && cp -n "$default" "$walls/"
+cp "$repo/wallpapers/"* "$walls/"
 
 if [ ! -f "$state/state.json" ]; then
-    wall="$walls/$(basename "$default")"
-    [ -f "$wall" ] || { cp /usr/share/hypr/wall2.png "$walls/"; wall="$walls/wall2.png"; }
+    wall="$walls/$default"
     printf '{"wallpaper":"%s","mode":"light"}\n' "$wall" > "$state/state.json"
 fi
 
