@@ -29,8 +29,8 @@ LazyLoader {
             width: loader.panelWidth
             height: body.implicitHeight + 32
             x: loader.placement === "right" ? parent.width - width - 300
-             : (parent.width - width) / 2
-            y: loader.placement === "center" ? (parent.height - height) / 2 : Theme.barHeight + Theme.barMargin * 2
+             : Math.round((parent.width - width) / 2)
+            y: loader.placement === "center" ? Math.round((parent.height - height) / 2) : Theme.barHeight + Theme.barMargin * 2
             radius: 36
             color: Theme.colors.surfaceContainer
             transformOrigin: loader.placement === "right" ? Item.TopRight : Item.Center

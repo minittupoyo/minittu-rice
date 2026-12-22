@@ -21,6 +21,23 @@ Singleton {
     property alias mode: state.mode
     property alias dnd: state.dnd
     property alias usage: state.usage
+    property alias transition: state.transition
+
+    readonly property var transitions: ["random", "fade", "left", "right", "top", "bottom", "wipe", "wave", "grow", "center", "any", "outer", "none"]
+    // 全画面で同じ切り替えになるようにここで決める
+    property var plan: ({ type: "fade", x: 0.5, y: 0.5, origin: null })
+
+    function planTransition(origin) {
+        const effects = transitions.slice(1, -1)
+        const type = transition === "random" ? effects[Math.floor(Math.random() * effects.length)] : transition
+        const any = type === "any"
+        plan = {
+            type: type,
+            x: any ? Math.random() : 0.5,
+            y: any ? Math.random() : 0.5,
+            origin: type === "grow" || type === "outer" ? origin ?? null : null
+        }
+    }
 
     // 一時停止しても直前に再生したプレーヤーを表示し続ける
     readonly property var playing: Mpris.players.values.find(p => p.isPlaying) ?? null
@@ -50,7 +67,8 @@ Singleton {
         usage = next
     }
 
-    function applyTheme(path, nextMode) {
+    function applyTheme(path, nextMode, origin) {
+        if (path !== wallpaper) planTransition(origin)
         wallpaper = path
         mode = nextMode
         Quickshell.execDetached([repoDir + "/scripts/theme.sh", path, nextMode])
@@ -68,6 +86,7 @@ Singleton {
             property string mode: "light"
             property bool dnd: false
             property var usage: ({})
+            property string transition: "random"
         }
     }
 }
