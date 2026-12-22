@@ -152,12 +152,16 @@ Panel {
                     onClicked: view.player.togglePlaying()
                 }
                 RowLayout {
-                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 11 }
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 11; bottomMargin: 9 }
                     IconButton { icon: "skip_previous"; filled: true; implicitWidth: 28; implicitHeight: 28; foreground: Theme.colors.tertiaryContainerFg; onClicked: view.player.previous() }
                     WavyProgress {
                         Layout.fillWidth: true
                         wavy: view.player?.isPlaying ?? false
                         value: view.player?.length > 0 ? view.player.position / view.player.length : 0
+                        seekable: !!view.player && view.player.canSeek && view.player.positionSupported && view.player.lengthSupported
+                        color: Theme.colors.tertiary
+                        trackColor: Qt.alpha(Theme.colors.tertiary, 0.3)
+                        onSeek: v => view.player.position = v * view.player.length
                     }
                     IconButton { icon: "skip_next"; filled: true; implicitWidth: 28; implicitHeight: 28; foreground: Theme.colors.tertiaryContainerFg; onClicked: view.player.next() }
                 }
