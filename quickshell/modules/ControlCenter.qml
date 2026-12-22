@@ -226,6 +226,8 @@ Panel {
             Label {
                 visible: Notifications.list.length === 0
                 text: "通知はありません"
+                leftPadding: 8
+                bottomPadding: 8
                 color: Theme.colors.fgVariant
             }
         }
