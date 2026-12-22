@@ -25,48 +25,46 @@ Scope {
         }
     }
 
+    // 最後の1件が消える動きを待ってから閉じる
+    property bool alive: false
+    onPopupsChanged: if (popups.length > 0) alive = true
+    Timer { running: root.alive && root.popups.length === 0; interval: 300; onTriggered: root.alive = false }
+
     LazyLoader {
-        active: root.popups.length > 0 && Globals.panel !== "control"
+        active: root.alive && Globals.panel !== "control"
 
         PanelWindow {
             screen: root.screen
-            anchors { top: true; right: true }
+            anchors { top: true; bottom: true; right: true }
             margins { top: Theme.barMargin; right: 12 }
             implicitWidth: 380
-            implicitHeight: column.implicitHeight
             color: "transparent"
+            mask: Region { item: hit }
+            exclusionMode: ExclusionMode.Normal
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "rice-notification"
 
-            Column {
+            Item { id: hit; width: parent.width; height: Math.min(parent.height, column.contentHeight) }
+
+            CardList {
                 id: column
-                width: parent.width
+                anchors.fill: parent
                 spacing: 6
+                model: ScriptModel { values: root.popups }
 
-                Repeater {
-                    model: ScriptModel { values: root.popups }
+                delegate: NotificationCard {
+                    id: popup
+                    required property var modelData
+                    notification: modelData
+                    width: column.width
 
-                    NotificationCard {
-                        id: popup
-                        required property var modelData
-                        notification: modelData
-                        width: column.width
-
-                        transform: Translate {
-                            id: slide
-                            x: 380
-                            Behavior on x { Spatial {} }
-                            Component.onCompleted: x = 0
-                        }
-
-                        Timer {
-                            running: !popup.hovered && popup.notification.urgency !== NotificationUrgency.Critical
-                            interval: popup.notification.expireTimeout > 0 ? popup.notification.expireTimeout : 5000
-                            onTriggered: {
-                                const n = popup.notification
-                                root.remove(n)
-                                if (n.transient) n.expire()
-                            }
+                    Timer {
+                        running: !popup.hovered && popup.notification.urgency !== NotificationUrgency.Critical && root.popups.includes(popup.notification)
+                        interval: popup.notification.expireTimeout > 0 ? popup.notification.expireTimeout : 5000
+                        onTriggered: {
+                            const n = popup.notification
+                            root.remove(n)
+                            if (n.transient) n.expire()
                         }
                     }
                 }

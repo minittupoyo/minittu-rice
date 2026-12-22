@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Io
 
 Singleton {
-    readonly property alias colors: adapter
+    readonly property alias colors: blended
 
     readonly property string fontFamily: "Google Sans Flex"
     // 見出し用の丸ゴシック化
@@ -18,6 +18,62 @@ Singleton {
     readonly property var spatial: [0.38, 1.21, 0.22, 1, 1, 1]
     readonly property var effects: [0.34, 0.8, 0.34, 1, 1, 1]
     readonly property int barMargin: 8
+
+    // 配色の切り替えをなめらかにする
+    QtObject {
+        id: blended
+        property color surface: adapter.surface
+        property color surfaceContainerLow: adapter.surfaceContainerLow
+        property color surfaceContainer: adapter.surfaceContainer
+        property color surfaceContainerHigh: adapter.surfaceContainerHigh
+        property color surfaceContainerHighest: adapter.surfaceContainerHighest
+        property color fg: adapter.fg
+        property color fgVariant: adapter.fgVariant
+        property color primary: adapter.primary
+        property color primaryFg: adapter.primaryFg
+        property color primaryContainer: adapter.primaryContainer
+        property color primaryContainerFg: adapter.primaryContainerFg
+        property color secondary: adapter.secondary
+        property color secondaryFg: adapter.secondaryFg
+        property color secondaryContainer: adapter.secondaryContainer
+        property color secondaryContainerFg: adapter.secondaryContainerFg
+        property color tertiary: adapter.tertiary
+        property color tertiaryFg: adapter.tertiaryFg
+        property color tertiaryContainer: adapter.tertiaryContainer
+        property color tertiaryContainerFg: adapter.tertiaryContainerFg
+        property color outline: adapter.outline
+        property color outlineVariant: adapter.outlineVariant
+        property color error: adapter.error
+        property color errorFg: adapter.errorFg
+        property color errorContainer: adapter.errorContainer
+        property color errorContainerFg: adapter.errorContainerFg
+
+        Behavior on surface { ColorAnimation { duration: 400 } }
+        Behavior on surfaceContainerLow { ColorAnimation { duration: 400 } }
+        Behavior on surfaceContainer { ColorAnimation { duration: 400 } }
+        Behavior on surfaceContainerHigh { ColorAnimation { duration: 400 } }
+        Behavior on surfaceContainerHighest { ColorAnimation { duration: 400 } }
+        Behavior on fg { ColorAnimation { duration: 400 } }
+        Behavior on fgVariant { ColorAnimation { duration: 400 } }
+        Behavior on primary { ColorAnimation { duration: 400 } }
+        Behavior on primaryFg { ColorAnimation { duration: 400 } }
+        Behavior on primaryContainer { ColorAnimation { duration: 400 } }
+        Behavior on primaryContainerFg { ColorAnimation { duration: 400 } }
+        Behavior on secondary { ColorAnimation { duration: 400 } }
+        Behavior on secondaryFg { ColorAnimation { duration: 400 } }
+        Behavior on secondaryContainer { ColorAnimation { duration: 400 } }
+        Behavior on secondaryContainerFg { ColorAnimation { duration: 400 } }
+        Behavior on tertiary { ColorAnimation { duration: 400 } }
+        Behavior on tertiaryFg { ColorAnimation { duration: 400 } }
+        Behavior on tertiaryContainer { ColorAnimation { duration: 400 } }
+        Behavior on tertiaryContainerFg { ColorAnimation { duration: 400 } }
+        Behavior on outline { ColorAnimation { duration: 400 } }
+        Behavior on outlineVariant { ColorAnimation { duration: 400 } }
+        Behavior on error { ColorAnimation { duration: 400 } }
+        Behavior on errorFg { ColorAnimation { duration: 400 } }
+        Behavior on errorContainer { ColorAnimation { duration: 400 } }
+        Behavior on errorContainerFg { ColorAnimation { duration: 400 } }
+    }
 
     FileView {
         path: Globals.stateDir + "/colors.json"

@@ -12,12 +12,16 @@ Scope {
     property string icon: ""
     property var screen: null
     property bool ready: false
+    property bool showing: false
+    property bool alive: false
 
     function show(target, glyph) {
         if (!ready || Globals.panel === "control") return
         node = target
         icon = glyph
         screen = Globals.focusedScreen()
+        alive = true
+        showing = true
         hide.restart()
     }
 
@@ -27,7 +31,8 @@ Scope {
 
     // 起動直後の初期値反映では表示しない
     Timer { running: true; interval: 1000; onTriggered: root.ready = true }
-    Timer { id: hide; interval: 1500; onTriggered: root.node = null }
+    Timer { id: hide; interval: 1500; onTriggered: root.showing = false }
+    Timer { running: root.alive && !root.showing; interval: 300; onTriggered: root.alive = false }
 
     Connections {
         target: root.sink?.audio ?? null
@@ -40,14 +45,14 @@ Scope {
     }
 
     LazyLoader {
-        active: root.node !== null
+        active: root.alive
 
         PanelWindow {
             screen: root.screen
             anchors.bottom: true
-            margins.bottom: 80
+            margins.bottom: 56
             implicitWidth: 340
-            implicitHeight: 72
+            implicitHeight: 96
             color: "transparent"
             mask: Region {}
             exclusionMode: ExclusionMode.Ignore
@@ -55,7 +60,19 @@ Scope {
             WlrLayershell.namespace: "rice-osd"
 
             Rectangle {
-                anchors.fill: parent
+                id: pill
+                property bool entered: false
+                readonly property bool shown: entered && root.showing
+                Component.onCompleted: entered = true
+
+                width: parent.width
+                height: 72
+                y: shown ? 0 : 24
+                opacity: shown ? 1 : 0
+                scale: shown ? 1 : 0.85
+                Behavior on y { Spatial { fast: true } }
+                Behavior on scale { Spatial { fast: true } }
+                Behavior on opacity { NumberAnimation { duration: 180 } }
                 radius: height / 2
                 color: Theme.colors.surfaceContainer
 

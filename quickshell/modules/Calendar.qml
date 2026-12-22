@@ -16,16 +16,40 @@ Panel {
             property int month: today.getMonth()
             property int year: today.getFullYear()
 
+            // 連打しても送り先がずれないように別に持つ
+            property date goal: new Date(today.getFullYear(), today.getMonth(), 1)
+            property int direction: 1
+
             function shift(step) {
-                const d = new Date(year, month + step, 1)
-                month = d.getMonth()
-                year = d.getFullYear()
+                direction = step
+                goal = new Date(goal.getFullYear(), goal.getMonth() + step, 1)
+                turn.restart()
+            }
+
+            SequentialAnimation {
+                id: turn
+                ParallelAnimation {
+                    NumberAnimation { target: grid; property: "opacity"; to: 0; duration: 90 }
+                    NumberAnimation { target: heading; property: "opacity"; to: 0; duration: 90 }
+                }
+                ScriptAction {
+                    script: {
+                        view.month = view.goal.getMonth()
+                        view.year = view.goal.getFullYear()
+                    }
+                }
+                ParallelAnimation {
+                    Spatial { target: slide; property: "x"; from: view.direction * 40; to: 0; fast: true }
+                    NumberAnimation { target: grid; property: "opacity"; to: 1; duration: 180 }
+                    NumberAnimation { target: heading; property: "opacity"; to: 1; duration: 180 }
+                }
             }
 
             Item {
                 width: parent.width
                 height: 48
                 Label {
+                    id: heading
                     anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
                     text: `${view.year}年${view.month + 1}月`
                     font.pixelSize: 24
@@ -54,6 +78,8 @@ Panel {
             }
 
             MonthGrid {
+                id: grid
+                transform: Translate { id: slide }
                 width: parent.width
                 month: view.month
                 year: view.year

@@ -8,4 +8,4 @@ hl.window_rule({
     no_focus = true,
 })
 
-hl.layer_rule({ match = { namespace = "^rice-(panel|polkit)$" }, no_anim = true })
+hl.layer_rule({ match = { namespace = "^rice-(panel|polkit|osd)$" }, no_anim = true })

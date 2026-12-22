@@ -225,22 +225,23 @@ Panel {
                 }
             }
 
-            ListView {
+            CardList {
+                id: history
                 width: parent.width
                 height: Math.min(contentHeight, 360)
-                visible: count > 0
+                visible: height > 0
                 clip: true
-                spacing: 4
-                model: [...Notifications.list].reverse()
+                model: ScriptModel { values: [...Notifications.list].reverse() }
+                Behavior on height { Spatial { fast: true } }
                 delegate: NotificationCard {
                     required property var modelData
-                    width: ListView.view.width
+                    width: history.width
                     notification: modelData
                 }
             }
 
             Label {
-                visible: Notifications.list.length === 0
+                visible: Notifications.list.length === 0 && history.height < 1
                 text: "通知はありません"
                 leftPadding: 8
                 bottomPadding: 8

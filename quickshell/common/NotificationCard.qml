@@ -24,6 +24,9 @@ Rectangle {
     radius: 28
     color: critical ? Theme.colors.errorContainer : Theme.colors.surfaceContainerHigh
 
+    // 消える動きの間も内容を保持する
+    RetainableLock { object: card.notification; locked: true }
+
     HoverHandler { id: hover }
 
     MouseArea {

@@ -8,6 +8,8 @@ ClippingRectangle {
     readonly property bool available: image.status === Image.Ready
 
     visible: available
+    opacity: available ? 1 : 0
+    Behavior on opacity { NumberAnimation { duration: 250 } }
     color: "transparent"
 
     Image {

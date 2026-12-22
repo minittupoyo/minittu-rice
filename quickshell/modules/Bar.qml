@@ -19,7 +19,7 @@ PanelWindow {
     color: "transparent"
     mask: Region {
         Region { item: left }
-        Region { item: center }
+        Region { item: center.present ? center : null }
         Region { item: right }
     }
     WlrLayershell.namespace: "rice-bar"
@@ -59,37 +59,41 @@ PanelWindow {
             onClicked: Globals.toggle("launcher", bar.screen)
         }
 
-        Repeater {
-            model: Hyprland.workspaces.values.filter(w => w.id > 0 && w.monitor?.name === bar.screen.name)
+        PopRow {
+            spacing: 4
+            model: ScriptModel { values: Hyprland.workspaces.values.filter(w => w.id > 0 && w.monitor?.name === bar.screen.name) }
 
-            Rectangle {
+            delegate: Rectangle {
                 id: ws
                 required property var modelData
-                readonly property bool current: modelData.active
+                readonly property bool current: modelData?.active ?? false
+                // 削除中も番号を残す
+                property int number
+                Component.onCompleted: number = modelData.id
 
-                implicitWidth: current ? 56 : 36
-                implicitHeight: 36
+                width: current ? 56 : 36
+                height: 36
                 radius: press.pressed ? 10 : 18
                 color: current ? Theme.colors.primary
-                     : modelData.urgent ? Theme.colors.error
+                     : modelData?.urgent ? Theme.colors.error
                      : Theme.colors.secondaryContainer
-                Behavior on implicitWidth { Spatial { fast: true } }
+                Behavior on width { Spatial { fast: true } }
                 Behavior on radius { Spatial { fast: true } }
                 Behavior on color { Effects {} }
 
                 Label {
                     anchors.centerIn: parent
-                    text: ws.modelData.id
+                    text: ws.number
                     font.pixelSize: 12
                     font.weight: ws.current ? Font.DemiBold : Font.Medium
                     color: ws.current ? Theme.colors.primaryFg
-                         : ws.modelData.urgent ? Theme.colors.errorFg : Theme.colors.secondaryContainerFg
+                         : ws.modelData?.urgent ? Theme.colors.errorFg : Theme.colors.secondaryContainerFg
                 }
                 MouseArea {
                     id: press
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: Hyprland.dispatch(`hl.dsp.focus({ workspace = ${ws.modelData.id} })`)
+                    onClicked: Hyprland.dispatch(`hl.dsp.focus({ workspace = ${ws.number} })`)
                 }
             }
         }
@@ -98,8 +102,15 @@ PanelWindow {
     Toolbar {
         id: center
         anchors.horizontalCenter: parent.horizontalCenter
-        visible: !!bar.player?.trackTitle
-        width: visible ? implicitWidth : 0
+        readonly property bool present: !!bar.player?.trackTitle
+        readonly property string track: [bar.player?.trackTitle, bar.player?.trackArtist].filter(Boolean).join(" — ")
+        property string shownTrack
+        onTrackChanged: if (track) swap.restart()
+        visible: opacity > 0
+        opacity: present ? 1 : 0
+        scale: present ? 1 : 0.6
+        Behavior on opacity { NumberAnimation { duration: 200 } }
+        Behavior on scale { Spatial { fast: true } }
 
         AlbumArt {
             implicitWidth: 36
@@ -119,7 +130,14 @@ PanelWindow {
             Layout.maximumWidth: 400
             Layout.leftMargin: 6
             Layout.rightMargin: 12
-            text: [bar.player?.trackTitle, bar.player?.trackArtist].filter(Boolean).join(" — ")
+            id: title
+            text: center.shownTrack
+            SequentialAnimation {
+                id: swap
+                NumberAnimation { target: title; property: "opacity"; to: 0; duration: 120 }
+                ScriptAction { script: center.shownTrack = center.track }
+                NumberAnimation { target: title; property: "opacity"; to: 1; duration: 200 }
+            }
             font.weight: Font.Medium
             MouseArea {
                 anchors.fill: parent
@@ -144,35 +162,33 @@ PanelWindow {
             visible: SystemTray.items.values.length > 0
             color: Theme.colors.surfaceContainerHighest
 
-            Row {
+            PopRow {
                 id: trayRow
                 anchors.centerIn: parent
+                model: ScriptModel { values: SystemTray.items.values }
 
-                Repeater {
-                    model: SystemTray.items.values
-
-                    MouseArea {
-                        id: tray
-                        required property var modelData
-                        implicitWidth: 32
-                        implicitHeight: 36
-                        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                        onClicked: mouse => {
-                            if (mouse.button === Qt.MiddleButton) modelData.secondaryActivate()
-                            else if (mouse.button === Qt.LeftButton && !modelData.onlyMenu) modelData.activate()
-                            else if (modelData.hasMenu) {
-                                const p = mapToItem(null, 0, height + 8)
-                                modelData.display(bar, p.x, p.y)
-                            }
+                delegate: MouseArea {
+                    id: tray
+                    required property var modelData
+                    readonly property string iconSource: modelData?.icon ?? ""
+                    width: 32
+                    height: 36
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                    onClicked: mouse => {
+                        if (mouse.button === Qt.MiddleButton) modelData.secondaryActivate()
+                        else if (mouse.button === Qt.LeftButton && !modelData.onlyMenu) modelData.activate()
+                        else if (modelData.hasMenu) {
+                            const p = mapToItem(null, 0, height + 8)
+                            modelData.display(bar, p.x, p.y)
                         }
-                        IconImage {
-                            anchors.centerIn: parent
-                            implicitSize: 18
-                            source: tray.modelData.icon
-                            // symbolicアイコンは文字色に塗り替える
-                            layer.enabled: tray.modelData.icon.includes("-symbolic")
-                            layer.effect: MultiEffect { brightness: 1; colorization: 1; colorizationColor: Theme.colors.fg }
-                        }
+                    }
+                    IconImage {
+                        anchors.centerIn: parent
+                        implicitSize: 18
+                        source: tray.iconSource
+                        // symbolicアイコンは文字色に塗り替える
+                        layer.enabled: tray.iconSource.includes("-symbolic")
+                        layer.effect: MultiEffect { brightness: 1; colorization: 1; colorizationColor: Theme.colors.fg }
                     }
                 }
             }

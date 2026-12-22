@@ -9,16 +9,30 @@ LazyLoader {
     property int panelWidth: 400
     property string placement: "center"
 
-    active: Globals.panel === name
+    readonly property bool open: Globals.panel === name
+    property bool alive: false
+    property var target: null
+    onOpenChanged: if (open) { target = Globals.panelScreen; alive = true }
+    Component.onCompleted: if (open) { target = Globals.panelScreen; alive = true }
+    active: open || alive
 
     PanelWindow {
-        screen: Globals.panelScreen
+        id: window
+        property bool entered: false
+        readonly property bool shown: entered && loader.open
+        Component.onCompleted: entered = true
+
+        screen: loader.target
+        // 閉じている間は入力を下に通す
+        mask: loader.open ? null : none
+        Region { id: none }
+        Timer { running: !loader.open; interval: 250; onTriggered: loader.alive = false }
         color: "transparent"
         anchors { top: true; bottom: true; left: true; right: true }
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "rice-panel"
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+        WlrLayershell.keyboardFocus: loader.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
         MouseArea {
             anchors.fill: parent
@@ -35,9 +49,8 @@ LazyLoader {
             color: Theme.colors.surfaceContainer
             transformOrigin: loader.placement === "right" ? Item.TopRight : Item.Center
 
-            opacity: 0
-            scale: 0.85
-            Component.onCompleted: { opacity = 1; scale = 1 }
+            opacity: window.shown ? 1 : 0
+            scale: window.shown ? 1 : 0.85
             Behavior on opacity { NumberAnimation { duration: 150 } }
             Behavior on scale { Spatial { fast: true } }
 

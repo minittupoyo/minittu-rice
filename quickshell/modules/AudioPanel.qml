@@ -16,6 +16,11 @@ Panel {
             spacing: 12
 
             property string tab: "apps"
+            // 切り替えの途中は前のタブを表示する
+            property string page: "apps"
+            property bool switching: false
+            readonly property var tabs: ["apps", "output", "input", "devices"]
+            onTabChanged: switchPage.restart()
             property bool showHidden: false
             property var cards: []
             property string expandedCard: ""
@@ -186,17 +191,40 @@ Panel {
             }
 
             Flickable {
+                id: body
                 width: parent.width
                 height: Math.min(contentHeight, 560)
                 contentHeight: pages.implicitHeight
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
+                // カード展開の動きと重ならないようにタブ切り替え時だけ使う
+                Behavior on height { enabled: view.switching; Spatial { fast: true } }
 
                 Loader {
                     id: pages
+                    property int direction: 1
                     width: parent.width
-                    sourceComponent: view.tab === "apps" ? appsPage : view.tab === "output" ? outputPage : view.tab === "input" ? inputPage : devicesPage
+                    sourceComponent: view.page === "apps" ? appsPage : view.page === "output" ? outputPage : view.page === "input" ? inputPage : devicesPage
                 }
+
+                SequentialAnimation {
+                    id: switchPage
+                    NumberAnimation { target: pages; property: "opacity"; to: 0; duration: 90 }
+                    ScriptAction {
+                        script: {
+                            pages.direction = view.tabs.indexOf(view.tab) > view.tabs.indexOf(view.page) ? 1 : -1
+                            view.switching = true
+                            settle.restart()
+                            body.contentY = 0
+                            view.page = view.tab
+                        }
+                    }
+                    ParallelAnimation {
+                        Spatial { target: pages; property: "x"; from: pages.direction * 40; to: 0; fast: true }
+                        NumberAnimation { target: pages; property: "opacity"; to: 1; duration: 180 }
+                    }
+                }
+                Timer { id: settle; interval: 400; onTriggered: view.switching = false }
             }
 
             Component {

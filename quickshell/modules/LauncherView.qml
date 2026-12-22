@@ -31,6 +31,12 @@ Column {
                 || a.name.localeCompare(b.name))
     }
 
+    // 一覧の更新後に先頭を選び直す
+    onResultsChanged: Qt.callLater(() => {
+        list.currentIndex = 0
+        list.positionViewAtBeginning()
+    })
+
     function run(item) {
         if (!item) return
         Globals.panel = ""
@@ -86,7 +92,6 @@ Column {
             color: Theme.colors.fg
             font.family: Theme.fontFamily
             font.pixelSize: 17
-            onTextChanged: list.currentIndex = 0
             onAccepted: view.run(view.results[list.currentIndex])
             Keys.onDownPressed: list.incrementCurrentIndex()
             Keys.onUpPressed: list.decrementCurrentIndex()
@@ -109,7 +114,18 @@ Column {
         height: 7 * 58 - 2
         clip: true
         spacing: 2
-        model: view.results
+        model: ScriptModel { values: view.results }
+
+        add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 180 } }
+        remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: 90 } }
+        displaced: Transition {
+            Spatial { property: "y"; fast: true }
+            NumberAnimation { property: "opacity"; to: 1; duration: 150 }
+        }
+        move: Transition {
+            Spatial { property: "y"; fast: true }
+            NumberAnimation { property: "opacity"; to: 1; duration: 150 }
+        }
         boundsBehavior: Flickable.StopAtBounds
 
         // segmented list
