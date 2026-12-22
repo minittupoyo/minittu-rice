@@ -15,8 +15,12 @@ if [ ! -f "$state/state.json" ]; then
     wall="$walls/$(basename "$default")"
     [ -f "$wall" ] || { cp /usr/share/hypr/wall2.png "$walls/"; wall="$walls/wall2.png"; }
     printf '{"wallpaper":"%s","mode":"light"}\n' "$wall" > "$state/state.json"
-    "$repo/scripts/theme.sh" "$wall" light
 fi
+
+# テンプレートの追加に追従するため毎回生成し直す
+wall=$(sed -n 's/.*"wallpaper": *"\([^"]*\)".*/\1/p' "$state/state.json")
+mode=$(sed -n 's/.*"mode": *"\([^"]*\)".*/\1/p' "$state/state.json")
+"$repo/scripts/theme.sh" "$wall" "${mode:-light}"
 
 kitty="$HOME/.config/kitty/kitty.conf"
 touch "$kitty"

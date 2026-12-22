@@ -2,7 +2,7 @@
 # usage: theme.sh <wallpaper> <light|dark>
 set -eu
 repo=$(dirname "$(dirname "$(readlink -f "$0")")")
-mkdir -p "$HOME/.local/state/minittu-rice"
+mkdir -p "$HOME/.local/state/minittu-rice" "$HOME/.config/luciole"
 
 matugen image "$1" -m "$2" -t scheme-tonal-spot --source-color-index 0 -c "$repo/matugen/config.toml" -q
 
