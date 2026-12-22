@@ -45,20 +45,24 @@ Scope {
                     Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; text: window.flow?.message ?? "" }
                     Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: window.flow?.actionId ?? ""; font.pixelSize: 11; color: Theme.colors.outline }
 
-                    Rectangle {
+                    PasswordField {
                         width: parent.width
-                        height: 56
-                        radius: 28
-                        color: Theme.colors.surfaceContainerHighest
+                        input: input
+                        busy: !(window.flow?.isResponseRequired ?? false)
 
                         TextInput {
                             id: input
                             anchors.fill: parent
-                            anchors.margins: 18
+                            anchors.margins: 24
                             focus: true
                             clip: true
-                            color: Theme.colors.fg
+                            // パスワードは図形で表示し、文字は見せない
+                            opacity: window.flow?.responseVisible ? 1 : 0
                             echoMode: window.flow?.responseVisible ? TextInput.Normal : TextInput.Password
+                            inputMethodHints: Qt.ImhSensitiveData
+                            horizontalAlignment: TextInput.AlignHCenter
+                            color: Theme.colors.fg
+                            font.pixelSize: 16
                             onAccepted: {
                                 window.flow.submit(text)
                                 text = ""

@@ -97,13 +97,12 @@ Scope {
                     Label { id: date; anchors.centerIn: parent; text: clock.date.toLocaleDateString(Qt.locale("ja_JP"), "M月d日(ddd)"); font.pixelSize: 16; font.weight: Font.Medium; color: Theme.colors.tertiaryContainerFg }
                 }
 
-                Rectangle {
+                PasswordField {
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: 360
-                    height: 64
-                    radius: pam.active ? 20 : 32
+                    input: input
+                    busy: pam.active
                     color: Theme.colors.surfaceContainerHigh
-                    Behavior on radius { Spatial {} }
 
                     TextInput {
                         id: input
@@ -117,31 +116,6 @@ Scope {
                         onTextEdited: root.password = text
                         onAccepted: root.submit()
                         Keys.onEscapePressed: root.password = ""
-                    }
-                    Row {
-                        anchors.centerIn: parent
-                        spacing: 4
-                        Repeater {
-                            model: Math.min(root.password.length, 16)
-                            MaterialShape {
-                                required property int index
-                                width: 16
-                                height: 16
-                                sides: 3 + index % 4
-                                amplitude: 0.14
-                                color: Theme.colors.primary
-                                scale: 0
-                                Behavior on scale { Spatial { fast: true } }
-                                Component.onCompleted: scale = 1
-                            }
-                        }
-                    }
-                    Label {
-                        anchors.centerIn: parent
-                        visible: !root.password
-                        text: "パスワード"
-                        font.pixelSize: 16
-                        color: Theme.colors.fgVariant
                     }
                 }
 
