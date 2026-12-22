@@ -7,7 +7,10 @@ Item {
     property int trackHeight: 40
     // 中央を基準に塗る
     property bool centered: false
-    readonly property real clamped: Math.max(0, Math.min(1, value))
+    // ホイールやキーでの変化はなめらかに追従させ、ドラッグ中は即時に反映する
+    property real position: value
+    Behavior on position { enabled: !area.pressed; NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+    readonly property real clamped: Math.max(0, Math.min(1, position))
     readonly property real handleX: clamped * (width - 4)
     signal moved(real value)
 

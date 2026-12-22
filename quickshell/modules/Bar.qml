@@ -34,11 +34,14 @@ PanelWindow {
     // floating toolbar
     component Toolbar: Rectangle {
         default property alias content: row.data
+        // 中身が自分で動く場合は二重に追従させない
+        property bool animated: false
         implicitWidth: row.implicitWidth + 12
         implicitHeight: Theme.barHeight
         radius: height / 2
         color: Theme.colors.surfaceContainer
-        Behavior on implicitWidth { Spatial {} }
+        id: toolbar
+        Behavior on implicitWidth { enabled: toolbar.animated; Spatial {} }
 
         RowLayout {
             id: row
@@ -59,41 +62,49 @@ PanelWindow {
             onClicked: Globals.toggle("launcher", bar.screen)
         }
 
-        PopRow {
+        Row {
             spacing: 4
-            model: ScriptModel { values: Hyprland.workspaces.values.filter(w => w.id > 0 && w.monitor?.name === bar.screen.name) }
 
-            delegate: Rectangle {
-                id: ws
-                required property var modelData
-                readonly property bool current: modelData?.active ?? false
-                // 削除中も番号を残す
-                property int number
-                Component.onCompleted: number = modelData.id
+            // 番号ごとの枠を常に持ち、幅と拡大率で出し入れする
+            Repeater {
+                model: Math.max(10, ...Hyprland.workspaces.values.map(w => w.id))
 
-                width: current ? 56 : 36
-                height: 36
-                radius: press.pressed ? 10 : 18
-                color: current ? Theme.colors.primary
-                     : modelData?.urgent ? Theme.colors.error
-                     : Theme.colors.secondaryContainer
-                Behavior on width { Spatial { fast: true } }
-                Behavior on radius { Spatial { fast: true } }
-                Behavior on color { Effects {} }
+                Rectangle {
+                    id: ws
+                    required property int index
+                    readonly property int number: index + 1
+                    readonly property var workspace: Hyprland.workspaces.values.find(w => w.id === number && w.monitor?.name === bar.screen.name) ?? null
+                    readonly property bool current: workspace?.active ?? false
 
-                Label {
-                    anchors.centerIn: parent
-                    text: ws.number
-                    font.pixelSize: 12
-                    font.weight: ws.current ? Font.DemiBold : Font.Medium
-                    color: ws.current ? Theme.colors.primaryFg
-                         : ws.modelData?.urgent ? Theme.colors.errorFg : Theme.colors.secondaryContainerFg
-                }
-                MouseArea {
-                    id: press
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: Hyprland.dispatch(`hl.dsp.focus({ workspace = ${ws.number} })`)
+                    width: !workspace ? 0 : current ? 56 : 36
+                    height: 36
+                    visible: width > 0
+                    scale: workspace ? 1 : 0
+                    opacity: workspace ? 1 : 0
+                    radius: press.pressed ? 10 : 18
+                    color: current ? Theme.colors.primary
+                         : workspace?.urgent ? Theme.colors.error
+                         : Theme.colors.secondaryContainer
+                    Behavior on width { Spatial { fast: true } }
+                    Behavior on scale { Spatial { fast: true } }
+                    Behavior on opacity { NumberAnimation { duration: 150 } }
+                    Behavior on radius { Spatial { fast: true } }
+                    Behavior on color { Effects {} }
+
+                    Label {
+                        anchors.centerIn: parent
+                        text: ws.number
+                        font.pixelSize: 12
+                        font.weight: ws.current ? Font.DemiBold : Font.Medium
+                        color: ws.current ? Theme.colors.primaryFg
+                             : ws.workspace?.urgent ? Theme.colors.errorFg : Theme.colors.secondaryContainerFg
+                    }
+                    MouseArea {
+                        id: press
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Hyprland.dispatch(`hl.dsp.focus({ workspace = ${ws.number} })`)
+                    }
                 }
             }
         }
@@ -101,6 +112,7 @@ PanelWindow {
 
     Toolbar {
         id: center
+        animated: true
         anchors.horizontalCenter: parent.horizontalCenter
         readonly property bool present: !!bar.player?.trackTitle
         readonly property string track: [bar.player?.trackTitle, bar.player?.trackArtist].filter(Boolean).join(" — ")

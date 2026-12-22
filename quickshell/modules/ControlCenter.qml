@@ -229,23 +229,43 @@ Panel {
                 }
             }
 
-            CardList {
-                id: history
+            // 一覧の高さは固定し、外側だけを伸縮させて削除の動きを残す
+            Item {
+                id: frame
                 width: parent.width
-                height: Math.min(contentHeight, 360)
+                readonly property real target: Math.min(history.contentHeight, 360)
+                property real extent
+                // 縮むときは残りが詰まり始めるまで待つ
+                onTargetChanged: {
+                    if (target < extent) {
+                        hold.restart()
+                    } else {
+                        hold.stop()
+                        extent = target
+                    }
+                }
+                Component.onCompleted: extent = target
+                height: extent
                 visible: height > 0
                 clip: true
-                model: ScriptModel { values: [...Notifications.list].reverse() }
                 Behavior on height { Spatial { fast: true } }
-                delegate: NotificationCard {
-                    required property var modelData
-                    width: history.width
-                    notification: modelData
+                Timer { id: hold; interval: 140; onTriggered: frame.extent = frame.target }
+
+                CardList {
+                    id: history
+                    width: parent.width
+                    height: 360
+                    model: ScriptModel { values: [...Notifications.list].reverse() }
+                    delegate: NotificationCard {
+                        required property var modelData
+                        width: history.width
+                        notification: modelData
+                    }
                 }
             }
 
             Label {
-                visible: Notifications.list.length === 0 && history.height < 1
+                visible: Notifications.list.length === 0 && frame.height < 1
                 text: "通知はありません"
                 leftPadding: 8
                 bottomPadding: 8

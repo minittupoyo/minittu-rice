@@ -31,6 +31,7 @@ Panel {
                         radius: press.pressed ? 6 : current ? 10 : 16
                         color: current ? Theme.colors.primary : Theme.colors.secondaryContainer
                         Behavior on radius { Spatial { fast: true } }
+                        Behavior on color { Effects {} }
 
                         Label {
                             id: name
@@ -83,6 +84,7 @@ Panel {
                         border.width: cell.current ? 3 : 0
                         border.color: Theme.colors.primary
                         Behavior on radius { Spatial {} }
+                        Behavior on border.width { NumberAnimation { duration: 200 } }
                     }
 
                     Item {
@@ -94,6 +96,7 @@ Panel {
                         ClippingRectangle {
                             anchors.fill: parent
                             anchors.margins: cell.current ? 6 : 0
+                            Behavior on anchors.margins { Spatial { fast: true } }
                             radius: cell.current ? Math.max(0, cell.corner - 6) : cell.corner
                             color: Theme.colors.surfaceContainerHighest
                             Behavior on radius { Spatial {} }

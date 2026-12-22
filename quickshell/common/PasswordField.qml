@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 
 // 入力欄の見た目。inputにはTextInputを渡す
 Rectangle {
@@ -21,26 +22,21 @@ Rectangle {
         onClicked: root.input.forceActiveFocus()
     }
 
-    Row {
+    PopRow {
         id: dots
         anchors.centerIn: parent
+        implicitHeight: 16
         spacing: 4
         visible: !root.plain
+        model: ScriptModel { values: Array.from({ length: Math.min(root.input.text.length, 16) }, (_, i) => i) }
 
-        Repeater {
-            model: Math.min(root.input.text.length, 16)
-            MaterialShape {
-                required property int index
-                width: 16
-                height: 16
-                anchors.verticalCenter: parent.verticalCenter
-                sides: 3 + index % 4
-                amplitude: 0.14
-                color: Theme.colors.primary
-                scale: 0
-                Behavior on scale { Spatial { fast: true } }
-                Component.onCompleted: scale = 1
-            }
+        delegate: MaterialShape {
+            required property int modelData
+            width: 16
+            height: 16
+            sides: 3 + modelData % 4
+            amplitude: 0.14
+            color: Theme.colors.primary
         }
     }
 
