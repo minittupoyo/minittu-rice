@@ -5,6 +5,8 @@ Item {
     property real value: 0
     property string icon: ""
     property int trackHeight: 40
+    // 中央を基準に塗る
+    property bool centered: false
     readonly property real clamped: Math.max(0, Math.min(1, value))
     readonly property real handleX: clamped * (width - 4)
     signal moved(real value)
@@ -19,7 +21,7 @@ Item {
         bottomLeftRadius: height * 0.3
         topRightRadius: 3
         bottomRightRadius: 3
-        color: Theme.colors.primary
+        color: root.centered ? Theme.colors.secondaryContainer : Theme.colors.primary
 
         Icon {
             anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
@@ -40,6 +42,15 @@ Item {
         topRightRadius: height * 0.3
         bottomRightRadius: height * 0.3
         color: Theme.colors.secondaryContainer
+    }
+
+    Rectangle {
+        visible: root.centered
+        anchors.verticalCenter: parent.verticalCenter
+        x: Math.min(root.width / 2, root.handleX + 2)
+        width: Math.abs(root.handleX + 2 - root.width / 2)
+        height: root.trackHeight
+        color: Theme.colors.primary
     }
 
     Rectangle {

@@ -199,6 +199,7 @@ PanelWindow {
                     foreground: Theme.colors.secondaryContainerFg
                     onClicked: mouse => {
                         if (mouse.button === Qt.LeftButton) Globals.toggle("control", bar.screen)
+                        else if (mouse.button === Qt.RightButton) Globals.toggle("audio", bar.screen)
                         else if (bar.sink) bar.sink.audio.muted = !bar.sink.audio.muted
                     }
                     onScrolled: step => {

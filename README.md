@@ -25,6 +25,8 @@ sed 's/ *#.*//' packages.txt | sudo pacman -S --needed -
 | Super+Shift+V | クリップボード履歴 |
 | Print / Shift+Print | 範囲 / 画面のスクリーンショット |
 
+オーディオ設定(アプリごとの音量と出力先、入出力、デバイスのプロファイル)は、バーの音量アイコンを右クリックするか、クイック設定から開く。
+
 壁紙は`~/Pictures/Wallpapers`に置く。
 
 ターミナル(kitty、Alacritty)の配色は、ライト/ダークに関係なく[Catppuccin Mocha](https://github.com/catppuccin/catppuccin)。

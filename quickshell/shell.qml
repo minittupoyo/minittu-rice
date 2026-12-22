@@ -18,6 +18,7 @@ ShellRoot {
 
     Launcher {}
     ControlCenter {}
+    AudioPanel {}
     Calendar {}
     Session {}
     WallpaperPicker {}

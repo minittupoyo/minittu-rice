@@ -12,6 +12,7 @@ pipewire
 pipewire-pulse
 wireplumber                    # wpctl(音量キー)
 playerctl                      # メディアキー
+libpulse                       # pactl(オーディオ設定)
 
 # 配色、スクリーンショット、クリップボード
 matugen

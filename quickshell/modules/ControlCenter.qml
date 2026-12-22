@@ -198,6 +198,22 @@ Panel {
                 }
             }
 
+            Rectangle {
+                width: parent.width
+                height: 40
+                radius: audioArea.pressed ? 10 : 20
+                color: Theme.colors.surfaceContainerHighest
+                Behavior on radius { Spatial { fast: true } }
+
+                Row {
+                    anchors.centerIn: parent
+                    spacing: 8
+                    Icon { text: "tune"; size: 18; anchors.verticalCenter: parent.verticalCenter }
+                    Label { text: "オーディオ設定"; font.weight: Font.Medium; anchors.verticalCenter: parent.verticalCenter }
+                }
+                MouseArea { id: audioArea; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Globals.toggle("audio", Globals.panelScreen) }
+            }
+
             Item {
                 width: parent.width
                 height: 28
