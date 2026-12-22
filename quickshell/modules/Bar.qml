@@ -247,6 +247,7 @@ PanelWindow {
             Label {
                 id: time
                 anchors.centerIn: parent
+                font.features: ({ "tnum": 1 })
                 text: clock.date.toLocaleString(Qt.locale("ja_JP"), "M/d(ddd)  HH:mm")
                 color: Theme.colors.primaryContainerFg
                 font.weight: Font.Medium

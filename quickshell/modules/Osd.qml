@@ -89,6 +89,7 @@ Scope {
                     font.pixelSize: 16
                     font.weight: Font.DemiBold
                     font.variableAxes: Theme.rounded
+                    font.features: ({ "tnum": 1 })
                     text: Math.round((root.node?.audio.volume ?? 0) * 100) + "%"
                 }
                 // ミュート時はトラックが空になるためアイコンを重ねる

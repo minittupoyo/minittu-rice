@@ -100,7 +100,7 @@ Panel {
                         icon: volume.muted ? volume.mutedIcon : volume.icon
                         onMoved: v => volume.node.audio.volume = v
                     }
-                    Label { width: 40; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; text: Math.round((volume.node?.audio.volume ?? 0) * 100) + "%" }
+                    Label { width: 40; anchors.verticalCenter: parent.verticalCenter; horizontalAlignment: Text.AlignRight; font.features: ({ "tnum": 1 }); text: Math.round((volume.node?.audio.volume ?? 0) * 100) + "%" }
                     IconButton {
                         anchors.verticalCenter: parent.verticalCenter
                         square: volume.muted
