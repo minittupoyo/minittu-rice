@@ -19,7 +19,19 @@ if [ ! -f "$state/state.json" ]; then
 fi
 
 kitty="$HOME/.config/kitty/kitty.conf"
-grep -qs minittu-rice "$kitty" || printf '\ninclude ~/.local/state/minittu-rice/kitty.conf\n' >> "$kitty"
+touch "$kitty"
+sed -i '\|^include ~/.local/state/minittu-rice/kitty.conf$|d' "$kitty"
+grep -q kitty-mocha "$kitty" || printf '\ninclude ~/minittu-rice/terminal/kitty-mocha.conf\n' >> "$kitty"
+
+alacritty="$HOME/.config/alacritty/alacritty.toml"
+mkdir -p "${alacritty%/*}"
+touch "$alacritty"
+# importはトップレベルに置く必要があるため先頭に追加する
+if ! grep -q alacritty-mocha "$alacritty"; then
+    printf 'general.import = ["~/minittu-rice/terminal/alacritty-mocha.toml"]\n%s\n' "$(cat "$alacritty")" > "$alacritty.tmp"
+    cat "$alacritty.tmp" > "$alacritty"
+    rm "$alacritty.tmp"
+fi
 
 for name in hypr quickshell; do
     target="$HOME/.config/$name"

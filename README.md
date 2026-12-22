@@ -25,6 +25,8 @@ sudo pacman -S --needed quickshell matugen grim slurp cliphist playerctl ttf-mat
 
 壁紙は`~/Pictures/Wallpapers`に置く。
 
+ターミナル(kitty、Alacritty)の配色は、ライト/ダークに関係なく[Catppuccin Mocha](https://github.com/catppuccin/catppuccin)。
+
 ## ロック画面が落ちた場合
 
 Ctrl+Alt+F3でTTYにログインして実行し、元の画面に戻ってパスワードを入力する。

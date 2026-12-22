@@ -7,7 +7,3 @@ output_path = "~/.local/state/minittu-rice/colors.json"
 [templates.hyprland]
 input_path = "templates/colors.lua"
 output_path = "~/.local/state/minittu-rice/colors.lua"
-
-[templates.kitty]
-input_path = "templates/kitty.conf"
-output_path = "~/.local/state/minittu-rice/kitty.conf"
