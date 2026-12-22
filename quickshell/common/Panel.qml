@@ -42,7 +42,7 @@ LazyLoader {
         Rectangle {
             width: loader.panelWidth
             height: body.implicitHeight + 32
-            x: loader.placement === "right" ? parent.width - width - 300
+            x: loader.placement === "right" ? parent.width - width - Theme.barMargin
              : Math.round((parent.width - width) / 2)
             y: loader.placement === "center" ? Math.round((parent.height - height) / 2) : Theme.barHeight + Theme.barMargin * 2
             radius: 36

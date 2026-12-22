@@ -14,7 +14,7 @@ PanelWindow {
     id: bar
 
     anchors { top: true; left: true; right: true }
-    margins { top: Theme.barMargin; left: 300; right: 300 }
+    margins { top: Theme.barMargin; left: Theme.barMargin; right: Theme.barMargin }
     implicitHeight: Theme.barHeight
     color: "transparent"
     mask: Region {
