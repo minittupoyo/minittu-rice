@@ -1,0 +1,11 @@
+#!/bin/sh
+# rootで実行される。受け付けるのは#rrggbbのみ
+set -eu
+hex='[0-9a-fA-F]'
+case "${1-}" in
+    \#$hex$hex$hex$hex$hex$hex) ;;
+    *) echo "usage: $0 '#rrggbb'" >&2; exit 1 ;;
+esac
+umask 022
+mkdir -p /etc/chromium/policies/managed
+printf '{"BrowserThemeColor": "%s"}\n' "$1" > /etc/chromium/policies/managed/minittu-rice.json

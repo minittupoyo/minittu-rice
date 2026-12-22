@@ -41,6 +41,20 @@ sleep 2
 hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("qs ipc call lock lock")'
 ```
 
+## ブラウザのテーマ色
+
+HeliumとChromiumのテーマ色を壁紙の配色に合わせる場合は、次を実行する。色の値だけを`/etc/chromium/policies/managed`に書き込むスクリプトと、それをパスワードなしで実行するためのsudoの設定が追加される。適用中は、ブラウザの設定からテーマ色を変えられない。
+
+```sh
+sudo scripts/setup-browser-color.sh
+```
+
+元に戻すには次を実行する。
+
+```sh
+sudo rm /usr/local/bin/minittu-rice-browser-color /etc/sudoers.d/minittu-rice-browser-color /etc/chromium/policies/managed/minittu-rice.json
+```
+
 ## フォント
 
 `fontconfig/fonts.conf`で、ロケールが`en_US`でも日本語が日本語の字形で表示されるようにしている。
