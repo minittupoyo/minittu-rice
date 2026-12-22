@@ -1,0 +1,241 @@
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Effects
+import Quickshell
+import Quickshell.Wayland
+import Quickshell.Hyprland
+import Quickshell.Widgets
+import Quickshell.Services.Pipewire
+import Quickshell.Services.SystemTray
+import Quickshell.Networking
+import qs.common
+
+PanelWindow {
+    id: bar
+
+    anchors { top: true; left: true; right: true }
+    margins { top: Theme.barMargin; left: 300; right: 300 }
+    implicitHeight: Theme.barHeight
+    color: "transparent"
+    mask: Region {
+        Region { item: left }
+        Region { item: center }
+        Region { item: right }
+    }
+    WlrLayershell.namespace: "rice-bar"
+
+    readonly property var sink: Pipewire.defaultAudioSink
+    readonly property var player: Globals.player
+    readonly property var device: Networking.devices.values.find(d => d.connected && d.name !== "lo" && !d.name.startsWith("docker")) ?? null
+
+    PwObjectTracker { objects: [bar.sink] }
+    SystemClock { id: clock; precision: SystemClock.Minutes }
+
+    // floating toolbar
+    component Toolbar: Rectangle {
+        default property alias content: row.data
+        implicitWidth: row.implicitWidth + 12
+        implicitHeight: Theme.barHeight
+        radius: height / 2
+        color: Theme.colors.surfaceContainer
+        Behavior on implicitWidth { Spatial {} }
+
+        RowLayout {
+            id: row
+            anchors.centerIn: parent
+            spacing: 4
+        }
+    }
+
+    Toolbar {
+        id: left
+        anchors.left: parent.left
+
+        IconButton {
+            icon: "apps"
+            square: Globals.panel === "launcher"
+            background: Theme.colors.primary
+            foreground: Theme.colors.primaryFg
+            onClicked: Globals.toggle("launcher", bar.screen)
+        }
+
+        Repeater {
+            model: Hyprland.workspaces.values.filter(w => w.id > 0 && w.monitor?.name === bar.screen.name)
+
+            Rectangle {
+                id: ws
+                required property var modelData
+                readonly property bool current: modelData.active
+
+                implicitWidth: current ? 56 : 36
+                implicitHeight: 36
+                radius: press.pressed ? 10 : 18
+                color: current ? Theme.colors.primary
+                     : modelData.urgent ? Theme.colors.error
+                     : Theme.colors.secondaryContainer
+                Behavior on implicitWidth { Spatial { fast: true } }
+                Behavior on radius { Spatial { fast: true } }
+                Behavior on color { Effects {} }
+
+                Label {
+                    anchors.centerIn: parent
+                    text: ws.modelData.id
+                    font.pixelSize: 12
+                    font.weight: ws.current ? Font.DemiBold : Font.Medium
+                    color: ws.current ? Theme.colors.primaryFg
+                         : ws.modelData.urgent ? Theme.colors.errorFg : Theme.colors.secondaryContainerFg
+                }
+                MouseArea {
+                    id: press
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: Hyprland.dispatch(`hl.dsp.focus({ workspace = ${ws.modelData.id} })`)
+                }
+            }
+        }
+    }
+
+    Toolbar {
+        id: center
+        anchors.horizontalCenter: parent.horizontalCenter
+        visible: !!bar.player?.trackTitle
+        width: visible ? implicitWidth : 0
+
+        AlbumArt {
+            implicitWidth: 36
+            implicitHeight: 36
+            radius: 18
+            source: bar.player?.trackArtUrl ?? ""
+        }
+        IconButton {
+            icon: bar.player?.isPlaying ? "pause" : "play_arrow"
+            filled: true
+            square: bar.player?.isPlaying ?? false
+            background: Theme.colors.tertiaryContainer
+            foreground: Theme.colors.tertiaryContainerFg
+            onClicked: bar.player.togglePlaying()
+        }
+        Label {
+            Layout.maximumWidth: 400
+            Layout.leftMargin: 6
+            Layout.rightMargin: 12
+            text: [bar.player?.trackTitle, bar.player?.trackArtist].filter(Boolean).join(" — ")
+            font.weight: Font.Medium
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: Globals.toggle("control", bar.screen)
+                onWheel: wheel => {
+                    if (wheel.angleDelta.y > 0 && bar.player.canGoPrevious) bar.player.previous()
+                    else if (wheel.angleDelta.y < 0 && bar.player.canGoNext) bar.player.next()
+                }
+            }
+        }
+    }
+
+    Toolbar {
+        id: right
+        anchors.right: parent.right
+
+        Rectangle {
+            implicitWidth: trayRow.implicitWidth + 8
+            implicitHeight: 36
+            radius: 18
+            visible: SystemTray.items.values.length > 0
+            color: Theme.colors.surfaceContainerHighest
+
+            Row {
+                id: trayRow
+                anchors.centerIn: parent
+
+                Repeater {
+                    model: SystemTray.items.values
+
+                    MouseArea {
+                        id: tray
+                        required property var modelData
+                        implicitWidth: 32
+                        implicitHeight: 36
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                        onClicked: mouse => {
+                            if (mouse.button === Qt.MiddleButton) modelData.secondaryActivate()
+                            else if (mouse.button === Qt.LeftButton && !modelData.onlyMenu) modelData.activate()
+                            else if (modelData.hasMenu) {
+                                const p = mapToItem(null, 0, height + 8)
+                                modelData.display(bar, p.x, p.y)
+                            }
+                        }
+                        IconImage {
+                            anchors.centerIn: parent
+                            implicitSize: 18
+                            source: tray.modelData.icon
+                            // symbolicアイコンは文字色に塗り替える
+                            layer.enabled: tray.modelData.icon.includes("-symbolic")
+                            layer.effect: MultiEffect { brightness: 1; colorization: 1; colorizationColor: Theme.colors.fg }
+                        }
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            implicitWidth: status.implicitWidth + 8
+            implicitHeight: 36
+            radius: 18
+            color: Theme.colors.secondaryContainer
+
+            Row {
+                id: status
+                anchors.centerIn: parent
+
+                IconButton {
+                    icon: !bar.device ? "signal_disconnected" : bar.device.type === DeviceType.Wifi ? "wifi" : "lan"
+                    foreground: Theme.colors.secondaryContainerFg
+                    onClicked: Globals.toggle("control", bar.screen)
+                }
+                IconButton {
+                    icon: bar.sink?.audio.muted ? "volume_off" : (bar.sink?.audio.volume ?? 0) < 0.5 ? "volume_down" : "volume_up"
+                    filled: true
+                    foreground: Theme.colors.secondaryContainerFg
+                    onClicked: mouse => {
+                        if (mouse.button === Qt.LeftButton) Globals.toggle("control", bar.screen)
+                        else if (bar.sink) bar.sink.audio.muted = !bar.sink.audio.muted
+                    }
+                    onScrolled: step => {
+                        if (bar.sink) bar.sink.audio.volume = Math.min(1, Math.max(0, bar.sink.audio.volume + step * 0.05))
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            implicitWidth: time.implicitWidth + 28
+            implicitHeight: 36
+            radius: clockArea.pressed ? 10 : Globals.panel === "calendar" ? 12 : 18
+            color: Theme.colors.primaryContainer
+            Behavior on radius { Spatial { fast: true } }
+
+            Label {
+                id: time
+                anchors.centerIn: parent
+                text: clock.date.toLocaleString(Qt.locale("ja_JP"), "M/d(ddd)  HH:mm")
+                color: Theme.colors.primaryContainerFg
+                font.weight: Font.Medium
+            }
+            MouseArea {
+                id: clockArea
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: Globals.toggle("calendar", bar.screen)
+            }
+        }
+
+        IconButton {
+            icon: "power_settings_new"
+            square: Globals.panel === "session"
+            background: Theme.colors.errorContainer
+            foreground: Theme.colors.errorContainerFg
+            onClicked: Globals.toggle("session", bar.screen)
+        }
+    }
+}

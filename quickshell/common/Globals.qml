@@ -1,0 +1,73 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Hyprland
+import Quickshell.Services.Mpris
+
+Singleton {
+    id: root
+
+    readonly property string home: Quickshell.env("HOME")
+    readonly property string stateDir: home + "/.local/state/minittu-rice"
+    readonly property string repoDir: home + "/minittu-rice"
+    readonly property string wallpaperDir: home + "/Pictures/Wallpapers"
+
+    property string panel: ""
+    property var panelScreen: null
+    property bool locked: false
+
+    property alias wallpaper: state.wallpaper
+    property alias mode: state.mode
+    property alias dnd: state.dnd
+    property alias usage: state.usage
+
+    // 一時停止しても直前に再生したプレーヤーを表示し続ける
+    readonly property var playing: Mpris.players.values.find(p => p.isPlaying) ?? null
+    property var lastPlayed: null
+    onPlayingChanged: if (playing) lastPlayed = playing
+    readonly property var player: playing
+        ?? (Mpris.players.values.includes(lastPlayed) ? lastPlayed : null)
+        ?? Mpris.players.values.find(p => p.trackTitle) ?? null
+
+    function focusedScreen() {
+        const name = Hyprland.focusedMonitor?.name
+        return Quickshell.screens.find(s => s.name === name) ?? Quickshell.screens[0]
+    }
+
+    function toggle(name, screen) {
+        if (panel === name) {
+            panel = ""
+            return
+        }
+        panelScreen = screen ?? focusedScreen()
+        panel = name
+    }
+
+    function countUsage(id) {
+        const next = Object.assign({}, usage)
+        next[id] = (next[id] ?? 0) + 1
+        usage = next
+    }
+
+    function applyTheme(path, nextMode) {
+        wallpaper = path
+        mode = nextMode
+        Quickshell.execDetached([repoDir + "/scripts/theme.sh", path, nextMode])
+    }
+
+    FileView {
+        path: root.stateDir + "/state.json"
+        blockLoading: true
+        printErrors: false
+        onAdapterUpdated: writeAdapter()
+
+        JsonAdapter {
+            id: state
+            property string wallpaper: ""
+            property string mode: "light"
+            property bool dnd: false
+            property var usage: ({})
+        }
+    }
+}

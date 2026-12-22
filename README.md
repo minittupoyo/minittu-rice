@@ -1,0 +1,36 @@
+# minittu-rice
+
+Hyprland + Quickshellの設定。
+
+## 導入
+
+```sh
+sudo pacman -S --needed quickshell matugen grim slurp cliphist playerctl ttf-material-symbols-variable
+./install.sh
+```
+
+既存の`~/.config/hypr`と`~/.config/quickshell`は`~/.config/minittu-rice-backup-*`に退避される。反映には再ログインが必要。
+
+## キーバインド
+
+| キー | 動作 |
+| --- | --- |
+| Super+Space | ランチャー |
+| Super+N | クイック設定と通知 |
+| Super+W | 壁紙 |
+| Super+M | 電源メニュー |
+| Super+L | ロック |
+| Super+Shift+V | クリップボード履歴 |
+| Print / Shift+Print | 範囲 / 画面のスクリーンショット |
+
+壁紙は`~/Pictures/Wallpapers`に置く。
+
+## ロック画面が落ちた場合
+
+Ctrl+Alt+F3でTTYにログインして実行し、元の画面に戻ってパスワードを入力する。
+
+```sh
+hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("qs -d")'
+sleep 2
+hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("qs ipc call lock lock")'
+```
