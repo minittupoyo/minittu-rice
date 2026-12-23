@@ -164,7 +164,7 @@ Column {
                 IconImage {
                     anchors.fill: parent
                     visible: !row.modelData.glyph
-                    source: row.modelData.glyph ? "" : Quickshell.iconPath(row.modelData.icon, "application-x-executable")
+                    source: row.modelData.glyph ? "" : Icons.path(row.modelData.icon, "application-x-executable")
                 }
                 Icon {
                     anchors.centerIn: parent

@@ -17,7 +17,7 @@ Rectangle {
         const icon = notification.appIcon
         if (!icon) return ""
         if (icon.startsWith("/")) return "file://" + icon
-        return icon.startsWith("file:") ? icon : Quickshell.iconPath(icon, true)
+        return icon.startsWith("file:") ? icon : Icons.path(icon)
     }
 
     implicitHeight: Math.max(layout.implicitHeight, 44) + 28

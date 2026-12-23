@@ -146,7 +146,7 @@ PanelWindow {
                 IconImage {
                     anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 5 }
                     implicitSize: 32
-                    source: Quickshell.iconPath(tile.entry?.icon || tile.modelData, "application-x-executable")
+                    source: Icons.path(tile.entry?.icon || tile.modelData, "application-x-executable")
                     scale: area.pressed ? 0.9 : area.containsMouse ? 1.1 : 1
                     Behavior on scale { Spatial { fast: true } }
                 }

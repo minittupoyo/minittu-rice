@@ -242,7 +242,7 @@ Panel {
                             required property var modelData
                             readonly property var props: modelData.properties
                             readonly property string appName: props["application.name"] || modelData.name
-                            readonly property string iconPath: Quickshell.iconPath(props["application.icon-name"] || DesktopEntries.heuristicLookup(appName)?.icon || props["application.process.binary"] || "", true)
+                            readonly property string iconPath: Icons.path(props["application.icon-name"] || DesktopEntries.heuristicLookup(appName)?.icon || props["application.process.binary"] || "")
                             readonly property var target: Pipewire.linkGroups.values.find(l => l.source === modelData)?.target ?? null
 
                             width: view.width
