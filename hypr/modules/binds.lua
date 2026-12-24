@@ -20,7 +20,7 @@ hl.bind("Print",         hl.dsp.exec_cmd(repo .. "/scripts/screenshot.sh region"
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd(repo .. "/scripts/screenshot.sh screen"))
 
 hl.bind(mod .. " + Q", hl.dsp.window.close())
-hl.bind(mod .. " + F", hl.dsp.window.fullscreen())
+hl.bind(mod .. " + F", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
 hl.bind(mod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mod .. " + J", hl.dsp.layout("togglesplit"))
