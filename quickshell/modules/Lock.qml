@@ -128,6 +128,11 @@ Scope {
                     Label { id: date; anchors.centerIn: parent; text: clock.date.toLocaleDateString(Qt.locale("ja_JP"), "M月d日(ddd)"); font.pixelSize: 16; font.weight: Font.Medium; color: Theme.colors.tertiaryContainerFg }
                 }
 
+                MediaCard {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 360
+                }
+
                 PasswordField {
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: 360

@@ -22,8 +22,6 @@ Panel {
 
             PwObjectTracker { objects: [view.sink, view.source, ...view.sinks] }
 
-            readonly property var player: Globals.player
-
             component Toggle: Rectangle {
                 id: toggle
                 property string icon
@@ -111,61 +109,7 @@ Panel {
                 }
             }
 
-            Rectangle {
-                width: parent.width
-                height: 120
-                radius: 28
-                visible: !!view.player?.trackTitle
-                color: Theme.colors.tertiaryContainer
-
-                Timer {
-                    running: view.player?.isPlaying ?? false
-                    interval: 1000
-                    repeat: true
-                    onTriggered: view.player.positionChanged()
-                }
-
-                AlbumArt {
-                    id: art
-                    anchors { left: parent.left; top: parent.top; margins: 16 }
-                    width: 56
-                    height: 56
-                    radius: 18
-                    source: view.player?.trackArtUrl ?? ""
-                }
-                Column {
-                    anchors { left: art.available ? art.right : parent.left; leftMargin: art.available ? 12 : 16; right: playButton.left; rightMargin: 12; verticalCenter: playButton.verticalCenter }
-                    Label { width: parent.width; text: view.player?.trackTitle ?? ""; font.pixelSize: 17; font.weight: Font.DemiBold; font.variableAxes: Theme.rounded; color: Theme.colors.tertiaryContainerFg }
-                    Label { width: parent.width; text: view.player?.trackArtist ?? ""; color: Theme.colors.tertiaryContainerFg }
-                }
-                IconButton {
-                    id: playButton
-                    anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 16 }
-                    implicitWidth: 56
-                    implicitHeight: 56
-                    size: 30
-                    filled: true
-                    square: view.player?.isPlaying ?? false
-                    icon: view.player?.isPlaying ? "pause" : "play_arrow"
-                    background: Theme.colors.tertiary
-                    foreground: Theme.colors.tertiaryFg
-                    onClicked: view.player.togglePlaying()
-                }
-                RowLayout {
-                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 11; bottomMargin: 9 }
-                    IconButton { icon: "skip_previous"; filled: true; implicitWidth: 28; implicitHeight: 28; foreground: Theme.colors.tertiaryContainerFg; onClicked: view.player.previous() }
-                    WavyProgress {
-                        Layout.fillWidth: true
-                        wavy: view.player?.isPlaying ?? false
-                        value: view.player?.length > 0 ? view.player.position / view.player.length : 0
-                        seekable: !!view.player && view.player.canSeek && view.player.positionSupported && view.player.lengthSupported
-                        color: Theme.colors.tertiary
-                        trackColor: Qt.alpha(Theme.colors.tertiary, 0.3)
-                        onSeek: v => view.player.position = v * view.player.length
-                    }
-                    IconButton { icon: "skip_next"; filled: true; implicitWidth: 28; implicitHeight: 28; foreground: Theme.colors.tertiaryContainerFg; onClicked: view.player.next() }
-                }
-            }
+            MediaCard { width: parent.width }
 
             VolumeRow { node: view.sink; icon: "volume_up"; mutedIcon: "volume_off" }
             VolumeRow { node: view.source; icon: "mic"; mutedIcon: "mic_off" }
