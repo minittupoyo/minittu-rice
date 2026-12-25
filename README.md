@@ -13,6 +13,10 @@ sed 's/ *#.*//' packages.txt | sudo pacman -S --needed -
 
 既存の`~/.config/hypr`、`~/.config/quickshell`、`~/.config/fontconfig/fonts.conf`は`~/.config/minittu-rice-backup-*`に退避される。反映には再ログインが必要。
 
+## カーソル
+
+カーソルテーマは[Natsume Iroha's Pixel Cursors](https://ko-fi.com/s/1a0218bba9)(乱涂乱画BEN作)。再配布できないため同梱していない。配布形式はWindows用の`.ani`なので、XCursorに変換して`~/.local/share/icons/Natsume-Iroha`に置く。
+
 ## キーバインド
 
 | キー | 動作 |
