@@ -8,6 +8,7 @@ Column {
     id: view
     property bool clipboard: false
     property var history: []
+    property point pointer: Qt.point(-1, -1)
     spacing: 12
 
     readonly property var results: {
@@ -152,7 +153,13 @@ Column {
             MouseArea {
                 anchors.fill: parent
                 hoverEnabled: true
-                onPositionChanged: list.currentIndex = row.index
+                // スクロールで項目が動いただけの場合は選択しない
+                onPositionChanged: mouse => {
+                    const p = mapToItem(null, mouse.x, mouse.y)
+                    if (view.pointer.x >= 0 && Math.hypot(p.x - view.pointer.x, p.y - view.pointer.y) > 0.5)
+                        list.currentIndex = row.index
+                    view.pointer = p
+                }
                 onClicked: view.run(row.modelData)
             }
 
