@@ -1,5 +1,7 @@
-hl.env("XCURSOR_SIZE", "24")
-hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("XCURSOR_THEME", "Natsume-Iroha")
+hl.env("XCURSOR_SIZE", "32")
+hl.env("HYPRCURSOR_THEME", "Natsume-Iroha")
+hl.env("HYPRCURSOR_SIZE", "32")
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("qs")
